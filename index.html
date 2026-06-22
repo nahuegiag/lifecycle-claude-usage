@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Lifecycle — Claude Usage · Junio 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #ffffff;
+    color: #1a1a1a;
+    padding: 2.5rem 3rem;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .op-header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    padding-bottom: 1rem;
+    border-bottom: 1.5px solid #1a1a1a;
+    margin-bottom: 1.5rem;
+    gap: 1rem;
+  }
+
+  .op-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    font-weight: 400;
+    color: #1a1a1a;
+    margin: 0 0 5px;
+    line-height: 1.1;
+  }
+
+  .op-role-line {
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: #666;
+    margin: 0;
+  }
+
+  .op-header-meta { text-align: right; }
+
+  .op-meta-item {
+    font-size: 10px;
+    color: #999;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  .op-meta-value {
+    font-size: 13px;
+    font-weight: 500;
+    color: #1a1a1a;
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  .op-kpi-strip {
+    display: flex;
+    border: 0.5px solid #e0e0e0;
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 1.5rem;
+  }
+
+  .op-kpi-cell {
+    flex: 1;
+    padding: 12px 14px;
+    border-right: 0.5px solid #e0e0e0;
+    background: #f7f7f5;
+  }
+
+  .op-kpi-cell:last-child { border-right: none; }
+
+  .op-kpi-num {
+    font-size: 22px;
+    font-weight: 500;
+    color: #1a1a1a;
+    display: block;
+    line-height: 1.1;
+    font-family: 'Playfair Display', serif;
+  }
+
+  .op-kpi-label {
+    font-size: 9.5px;
+    color: #999;
+    font-weight: 500;
+    display: block;
+    margin-top: 4px;
+    line-height: 1.2;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .op-kpi-delta {
+    font-size: 10px;
+    color: #666;
+    font-weight: 400;
+    display: block;
+    margin-top: 2px;
+    line-height: 1.2;
+  }
+
+  .op-kpi-delta.up { color: #1d7d4a; }
+  .op-kpi-delta.down { color: #a83232; }
+
+  .op-chart-wrap {
+    border: 0.5px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 14px 16px 8px;
+    margin-bottom: 1.5rem;
+    background: #fff;
+  }
+
+  .op-chart-title {
+    font-size: 11px;
+    font-weight: 500;
+    color: #1a1a1a;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 4px;
+  }
+
+  .op-chart-sub {
+    font-size: 10.5px;
+    color: #999;
+    margin-bottom: 8px;
+    font-weight: 300;
+  }
+
+  .op-chart svg { width: 100%; height: auto; display: block; }
+
+  .op-chart-legend {
+    display: flex;
+    gap: 16px;
+    font-size: 10px;
+    color: #777;
+    margin-top: 4px;
+    justify-content: flex-end;
+  }
+
+  .op-chart-legend span::before {
+    content: "";
+    display: inline-block;
+    width: 10px;
+    height: 2px;
+    margin-right: 5px;
+    vertical-align: middle;
+  }
+
+  .op-chart-legend .lg-ops::before { background: #1a1a1a; height: 8px; }
+  .op-chart-legend .lg-analysis::before { background: #6b8f9c; height: 8px; }
+
+  .op-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem 2.5rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .op-column { display: flex; flex-direction: column; gap: 1.25rem; }
+  .op-section-full { grid-column: 1 / -1; }
+
+  .op-label {
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #aaa;
+    margin: 0 0 6px;
+    border-bottom: 0.5px solid #e0e0e0;
+    padding-bottom: 5px;
+  }
+
+  .op-section-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: #1a1a1a;
+    margin: 0 0 6px;
+    line-height: 1.3;
+  }
+
+  .op-body-text {
+    font-size: 12.5px;
+    font-weight: 300;
+    color: #555;
+    line-height: 1.75;
+    margin: 0 0 8px;
+    text-align: justify;
+  }
+
+  .op-results { margin-top: 4px; }
+
+  .op-result-item {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .op-result-bullet {
+    width: 4px;
+    height: 4px;
+    min-width: 4px;
+    background: #ccc;
+    border-radius: 50%;
+    margin-top: 6px;
+  }
+
+  .op-result-text {
+    font-size: 12px;
+    font-weight: 300;
+    color: #555;
+    line-height: 1.65;
+    text-align: justify;
+  }
+
+  .op-result-text strong { font-weight: 500; color: #1a1a1a; }
+
+  .op-badge {
+    display: inline-block;
+    background: #eee;
+    border-radius: 3px;
+    padding: 1px 5px;
+    font-size: 9px;
+    font-weight: 500;
+    color: #999;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-left: 4px;
+    vertical-align: middle;
+  }
+
+  .op-badge.warn { background: #f4e9e0; color: #a8702a; }
+
+  .op-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11.5px;
+    margin-top: 8px;
+  }
+
+  .op-table th, .op-table td {
+    text-align: right;
+    padding: 6px 8px;
+    border-bottom: 0.5px solid #ececec;
+    font-weight: 300;
+    color: #555;
+  }
+
+  .op-table th {
+    font-size: 9.5px;
+    color: #999;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    font-weight: 500;
+    border-bottom: 0.5px solid #ccc;
+  }
+
+  .op-table th:first-child, .op-table td:first-child {
+    text-align: left;
+    color: #1a1a1a;
+    font-weight: 400;
+  }
+
+  .op-table tr:last-child td {
+    border-bottom: none;
+    font-weight: 500;
+    color: #1a1a1a;
+  }
+
+  .op-table .col-spend { color: #1a1a1a; font-weight: 500; }
+  .op-table .row-muted td { color: #999; }
+
+  .op-hyp-card {
+    background: #f7f7f5;
+    border: 0.5px solid #d8d8d4;
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .op-hyp-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 400;
+    color: #1a1a1a;
+    margin: 0 0 3px;
+  }
+
+  .op-hyp-sub {
+    font-size: 10px;
+    color: #aaa;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    display: block;
+    margin-bottom: 12px;
+  }
+
+  .op-mini-chart {
+    border-top: 0.5px solid #e0e0e0;
+    margin-top: 12px;
+    padding-top: 10px;
+  }
+
+  .op-mini-chart svg { width: 100%; height: auto; display: block; }
+
+  .op-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 0.5px solid #e0e0e0;
+    padding-top: 0.75rem;
+  }
+
+  .op-footer-left { font-size: 11px; color: #bbb; font-style: italic; }
+  .op-footer-right { font-size: 11px; color: #bbb; }
+
+  /* TOOLTIP */
+  .op-tip {
+    position: relative;
+    cursor: help;
+    border-bottom: 1px dotted #999;
+  }
+  .op-tip::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: 130%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1a1a1a;
+    color: #f7f7f5;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 10.5px;
+    font-weight: 300;
+    padding: 6px 10px;
+    border-radius: 4px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease;
+    letter-spacing: 0.02em;
+    z-index: 10;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+  }
+  .op-tip:hover::after { opacity: 1; }
+
+  /* PAGE 2 */
+  .op-page-break {
+    border-top: 0.5px dashed #ddd;
+    margin: 2.25rem 0 2rem;
+    page-break-before: always;
+    position: relative;
+  }
+  .op-page-break::before {
+    content: "Pág. 2";
+    position: absolute;
+    top: -8px;
+    right: 0;
+    background: #fff;
+    padding: 0 8px;
+    font-size: 9px;
+    color: #bbb;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  /* ROADMAP VECTORS */
+  .op-vectors {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.75rem;
+    margin-top: 8px;
+  }
+  .op-vector {
+    border: 0.5px solid #e0e0e0;
+    border-radius: 6px;
+    padding: 10px 12px;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .op-vector-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 500;
+    color: #1d7d4a;
+    line-height: 1;
+  }
+  .op-vector-num.neutral { color: #1a1a1a; }
+  .op-vector-name {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #999;
+    font-weight: 500;
+  }
+  .op-vector-desc {
+    font-size: 11px;
+    color: #666;
+    font-weight: 300;
+    line-height: 1.45;
+  }
+
+  @media (max-width: 700px) {
+    body { padding: 1.25rem 1rem; }
+    .op-body { grid-template-columns: 1fr; gap: 1.25rem; }
+    .op-header { grid-template-columns: 1fr; }
+    .op-header-meta { text-align: left; display: flex; gap: 1rem; align-items: baseline; }
+    .op-name { font-size: 26px; }
+    .op-kpi-strip { flex-direction: column; }
+    .op-kpi-cell { border-right: none; border-bottom: 0.5px solid #e0e0e0; }
+    .op-kpi-cell:last-child { border-bottom: none; }
+    .op-vectors { grid-template-columns: 1fr 1fr; }
+    .op-footer { flex-direction: column; gap: 0.25rem; align-items: flex-start; }
+  }
+
+  /* SVG TOOLTIP */
+  .op-svg-tooltip {
+    position: fixed;
+    pointer-events: none;
+    background: #1a1a1a;
+    color: #f7f7f5;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 10.5px;
+    font-weight: 300;
+    padding: 6px 10px;
+    border-radius: 4px;
+    white-space: nowrap;
+    letter-spacing: 0.02em;
+    z-index: 1000;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+    opacity: 0;
+    transition: opacity 0.12s ease;
+    transform: translate(-50%, -130%);
+  }
+  .op-svg-tooltip.visible { opacity: 1; }
+  svg rect[data-svg-tip], svg circle[data-svg-tip] { cursor: help; }
+</style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <div class="op-header">
+    <div>
+      <p class="op-name">Lifecycle · Claude Usage</p>
+      <p class="op-role-line">Reporte de uso · Kavak Growth · MX</p>
+    </div>
+    <div class="op-header-meta">
+      <span class="op-meta-item">Ventana</span>
+      <span class="op-meta-value">L30D · 22.06.26</span>
+      <span class="op-meta-item">Foco</span>
+      <span class="op-meta-value">Lifecycle growth</span>
+    </div>
+  </div>
+
+  <!-- KPI STRIP -->
+  <div class="op-kpi-strip">
+    <div class="op-kpi-cell">
+      <span class="op-kpi-num">~823M</span>
+      <span class="op-kpi-label">Tokens / mes</span>
+      <span class="op-kpi-delta">Real · deduplicado</span>
+    </div>
+    <div class="op-kpi-cell">
+      <span class="op-kpi-num">$200<span style="font-size:13px;">/mo</span></span>
+      <span class="op-kpi-label">Costo real</span>
+      <span class="op-kpi-delta">Plan Claude Max</span>
+    </div>
+    <div class="op-kpi-cell">
+      <span class="op-kpi-num">~$825</span>
+      <span class="op-kpi-label">Usado / mes</span>
+      <span class="op-kpi-delta">A precio API-equiv</span>
+    </div>
+    <div class="op-kpi-cell">
+      <span class="op-kpi-num">~$8K</span>
+      <span class="op-kpi-label">Potencial del plan</span>
+      <span class="op-kpi-delta up">Usás ~10-20% · hay margen</span>
+    </div>
+    <div class="op-kpi-cell">
+      <span class="op-kpi-num">96%</span>
+      <span class="op-kpi-label">Cache reuse</span>
+      <span class="op-kpi-delta up">Reuso a ~1/10 del precio</span>
+    </div>
+  </div>
+
+  <!-- CHART -->
+  <div class="op-chart-wrap">
+    <div class="op-chart-title">Valor entregado por frente — L30D</div>
+    <div class="op-chart-sub">USD/mes a precio de lista de API (Opus 4.8 + Sonnet 4.6). Costo real: $200 de plan Max. Medido sobre transcripts reales, deduplicados. 96% del consumo es cache reuse.</div>
+    <div class="op-chart">
+      <svg viewBox="0 0 800 240" preserveAspectRatio="xMidYMid meet" aria-label="Valor entregado por frente">
+        <!-- gridlines + y axis labels (USD) -->
+        <g font-family="DM Sans, sans-serif" font-size="9" fill="#bbb" font-weight="300">
+          <line x1="44" y1="25"  x2="770" y2="25"  stroke="#eee" stroke-width="0.5"/>
+          <line x1="44" y1="66"  x2="770" y2="66"  stroke="#eee" stroke-width="0.5"/>
+          <line x1="44" y1="108" x2="770" y2="108" stroke="#eee" stroke-width="0.5"/>
+          <line x1="44" y1="149" x2="770" y2="149" stroke="#eee" stroke-width="0.5"/>
+          <line x1="44" y1="190" x2="770" y2="190" stroke="#ccc" stroke-width="0.5"/>
+          <text x="40" y="28"  text-anchor="end">$600</text>
+          <text x="40" y="69"  text-anchor="end">$450</text>
+          <text x="40" y="111" text-anchor="end">$300</text>
+          <text x="40" y="152" text-anchor="end">$150</text>
+          <text x="40" y="193" text-anchor="end">$0</text>
+        </g>
+
+        <!-- BAR 1: Ops + audiencias + modelos — $260 / 211M -->
+        <rect x="150" y="118.5" width="170" height="71.5" fill="#1a1a1a"><title>Ops + audiencias + modelos (LC-Automation) — 211M tokens · $260/mes · deduplicado</title></rect>
+        <!-- BAR 2: Análisis + dashboards — $566 / 613M -->
+        <rect x="480" y="34.3" width="170" height="155.7" fill="#6b8f9c"><title>Análisis + dashboards + funnel (LC-Performance) — 613M tokens · $566/mes · deduplicado</title></rect>
+
+        <!-- value labels -->
+        <g font-family="Playfair Display, serif" font-size="16" font-weight="500" fill="#1a1a1a" text-anchor="middle">
+          <text x="235" y="110">$260</text>
+          <text x="565" y="27">$566</text>
+        </g>
+        <!-- token sublabels -->
+        <g font-family="DM Sans, sans-serif" font-size="9.5" text-anchor="middle">
+          <text x="235" y="135" fill="#fff">211M tokens</text>
+          <text x="565" y="50" fill="#fff">613M tokens</text>
+        </g>
+
+        <!-- x labels -->
+        <g font-family="DM Sans, sans-serif" font-size="11" fill="#555" font-weight="400" text-anchor="middle">
+          <text x="235" y="209">Ops + audiencias</text>
+          <text x="235" y="223" fill="#999" font-size="9.5">campañas · modelos · LAL</text>
+          <text x="565" y="209">Análisis + dashboards</text>
+          <text x="565" y="223" fill="#999" font-size="9.5">funnel · cohortes · DB</text>
+        </g>
+      </svg>
+    </div>
+    <div class="op-chart-legend">
+      <span class="lg-ops">Ops / modelos</span>
+      <span class="lg-analysis">Análisis</span>
+    </div>
+  </div>
+
+  <!-- INTRO / HEADLINE -->
+  <div class="op-section op-section-full" style="margin-bottom: 1.25rem;">
+    <p class="op-label">Lectura</p>
+    <p class="op-body-text">Lifecycle growth de Kavak corre hoy con Claude por <strong>$200/mes</strong> (plan Max): campañas, generación de audiencias y optimización, modelos (Lookalikes y modelos predictivos — con tiers, thresholds, A/B de audiencia), análisis de funnel completo y creación de dashboards globales. Medido sobre los transcripts reales <strong>deduplicados</strong>, ese trabajo consumió <strong>~823M tokens</strong>, que a precio de lista de API valdrían <strong>~$825/mes</strong>. Eficiencia: <strong>96% es cache reuse</strong> (contexto reaprovechado a ~1/10 del precio) y el output generado es &lt;1%. El consumo de hoy es <strong>operación, no desarrollo</strong>: construir herramientas nuevas (tipo Lifecycle Studio, la app que automatiza la config de Botmaker) se hizo antes y no entra en esta ventana.</p>
+  </div>
+
+  <!-- BODY -->
+  <div class="op-body">
+
+    <!-- COL 1 -->
+    <div class="op-column">
+      <div class="op-section">
+        <p class="op-label">Qué opera Claude hoy</p>
+        <p class="op-section-title">El motor de growth, corriendo semana a semana.</p>
+        <div class="op-results">
+          <div class="op-result-item">
+            <div class="op-result-bullet"></div>
+            <p class="op-result-text"><strong>Ops de campañas multi-canal</strong> — replicación del BAU y <strong>optimización de audiencias existentes</strong>, exclusiones y subida a Insider FPS.</p>
+          </div>
+          <div class="op-result-item">
+            <div class="op-result-bullet"></div>
+            <p class="op-result-text"><strong>Modelos de audiencia</strong> — predictivo propensity-to-bill (AUC 0.91, top-500K van a Insider) y <strong>LAL en optimización constante</strong>: tiers, thresholds que se abren durante la semana, A/B de audiencia. Driver del gasto de las últimas semanas.</p>
+          </div>
+          <div class="op-result-item">
+            <div class="op-result-bullet"></div>
+            <p class="op-result-text"><strong>Matilda (AE conversacional)</strong> — analytics sobre conversaciones en Langfuse, outbound AE en producción y estrategia de integración con Comms.</p>
+          </div>
+          <div class="op-result-item">
+            <div class="op-result-bullet"></div>
+            <p class="op-result-text"><strong>Análisis y dashboards</strong> — funnel deep-dives, cohort line dashboard, bill-genesis, daily report y migración a Databricks de los modelos.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COL 2 -->
+    <div class="op-column">
+      <div class="op-section">
+        <p class="op-label">Costo y consumo</p>
+        <p class="op-section-title">$200 real · ~$825 usado · ~$8K potencial.</p>
+        <table class="op-table">
+          <thead>
+            <tr>
+              <th>L30D</th>
+              <th>Tokens</th>
+              <th>USD/mes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Costo real · Claude Max</td><td>—</td><td class="col-spend">$200</td></tr>
+            <tr class="row-muted"><td>Valor · ops + audiencias + modelos</td><td><span class="op-tip" data-tip="Workspace LC-Automation · deduplicado">211M</span></td><td>$260</td></tr>
+            <tr class="row-muted"><td>Valor · análisis + dashboards</td><td><span class="op-tip" data-tip="Workspace LC-Performance · deduplicado">613M</span></td><td>$566</td></tr>
+            <tr><td>Total usado (API-equiv)</td><td>823M</td><td>~$825</td></tr>
+          </tbody>
+        </table>
+        <p class="op-body-text" style="margin-top:10px;"><strong>Gasto real: $200/mes</strong> (plan Max). <strong>~$825</strong> de tokens a precio de lista de API. El plan da margen para ~<strong>$8K</strong>, así que hoy se usa apenas <strong>~10-20% mensualmente</strong> (hasta $1,600). Y <strong>96% es cache reuse</strong> (reaprovechado a ~1/10 del precio), el output &lt;1%.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- PAGE BREAK -->
+  <div class="op-page-break"></div>
+
+  <!-- BUILT / PAUSED -->
+  <div class="op-hyp-card">
+    <p class="op-hyp-title">Lifecycle Studio · Botmaker Connection</p>
+    <p class="op-body-text" style="margin-bottom:4px;"><strong>Lifecycle Studio</strong>: una app (~16K LOC) que arma, configura y ejecuta campañas WhatsApp de punta a punta, con un agente Claude embebido y <strong>auto-config de Botmaker vía su protocolo WebSocket</strong> (asigna canal y cola a cada template tras aprobarse en Meta, lo que antes era manual). Quedó feature-complete y se <strong>congeló a fines de abril por decisión estratégica</strong>.</p>
+    <p class="op-body-text" style="margin-bottom:0;"><strong>Dimensión:</strong> esas <strong>~16K líneas se escribieron con el plan Max</strong>, en semanas. <span style="color:#999;">(No medible en tokens: construido hace más de 30 días.)</span></p>
+  </div>
+
+  <!-- ROADMAP -->
+  <div class="op-section op-section-full" style="margin-bottom: 1.5rem;">
+    <p class="op-label">El budget</p>
+    <p class="op-section-title">Cuatro frentes hoy.</p>
+    <div class="op-vectors">
+      <div class="op-vector">
+        <span class="op-vector-num neutral">1</span>
+        <span class="op-vector-name">Dashboard LC de líneas</span>
+        <span class="op-vector-desc">Conversión acumulada por cohorte en formato de líneas: una por origen/segmento, eje X = días desde el primer impacto, eje Y = CVR a aprobado/bill. Para ver qué cohortes convierten mejor en el tiempo.</span>
+      </div>
+      <div class="op-vector">
+        <span class="op-vector-num neutral">2</span>
+        <span class="op-vector-name">Optimizar modelos</span>
+        <span class="op-vector-desc">Mantener la optimización del LAL y el predictivo: iteración continua, nuevas features (saturación WA, engagement) y retrains para sostener la precisión.</span>
+      </div>
+      <div class="op-vector">
+        <span class="op-vector-num neutral">3</span>
+        <span class="op-vector-name">Sostener + ampliar ops</span>
+        <span class="op-vector-desc">Campañas semanales más los cambios recurrentes de audiencia y canal, sin sacrificar el resto.</span>
+      </div>
+      <div class="op-vector">
+        <span class="op-vector-num neutral">4</span>
+        <span class="op-vector-name">Matilda + Databricks</span>
+        <span class="op-vector-desc">Análisis de ATHs y conversaciones en Langfuse (saturación, calidad de respuesta, ruteo) y profundización sobre la DB — extender lo que hoy hacemos.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="op-footer">
+    <p class="op-footer-left">Lifecycle · Confidencial · Junio 2026</p>
+    <p class="op-footer-right">nahuel.giagnorio@kavak.com</p>
+  </div>
+
+  <script>
+  (function() {
+    var tooltip = document.createElement('div');
+    tooltip.className = 'op-svg-tooltip';
+    document.body.appendChild(tooltip);
+
+    var shapes = document.querySelectorAll('svg rect, svg circle');
+    shapes.forEach(function(el) {
+      var titleEl = el.querySelector('title');
+      if (!titleEl) return;
+      var text = titleEl.textContent.trim();
+      if (!text) return;
+      el.setAttribute('data-svg-tip', '1');
+
+      el.addEventListener('mouseenter', function() {
+        tooltip.textContent = text;
+        tooltip.classList.add('visible');
+      });
+      el.addEventListener('mousemove', function(e) {
+        tooltip.style.left = e.clientX + 'px';
+        tooltip.style.top  = e.clientY + 'px';
+      });
+      el.addEventListener('mouseleave', function() {
+        tooltip.classList.remove('visible');
+      });
+    });
+  })();
+  </script>
+
+</body>
+</html>
